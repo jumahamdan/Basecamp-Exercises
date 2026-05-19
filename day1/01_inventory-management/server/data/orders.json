@@ -6180,5 +6180,51 @@
     "expected_delivery": "2025-11-19T12:30:00",
     "total_value": 9125.0,
     "actual_delivery": "2025-11-18T12:30:00"
+  },
+  {
+    "id": "251",
+    "order_number": "ORD-RST-20260519-115744",
+    "customer": "Workshop Test",
+    "items": [
+      {
+        "sku": "WDG-001",
+        "name": "Industrial Widget Type A",
+        "quantity": 50,
+        "unit_price": 49.99
+      },
+      {
+        "sku": "FLT-405",
+        "name": "Oil Filter Cartridge",
+        "quantity": 100,
+        "unit_price": 14.99
+      }
+    ],
+    "status": "Processing",
+    "order_date": "2026-05-19T11:57:44",
+    "expected_delivery": "2026-06-02T11:57:44",
+    "total_value": 3998.5,
+    "actual_delivery": null,
+    "warehouse": null,
+    "category": "Restock"
+  },
+  {
+    "id": "252",
+    "order_number": "ORD-RST-20260519-121950",
+    "customer": "E2E Verifier",
+    "items": [
+      {
+        "sku": "GSK-203",
+        "name": "High-Temperature Gasket",
+        "quantity": 5,
+        "unit_price": 79.99
+      }
+    ],
+    "status": "Processing",
+    "order_date": "2026-05-19T12:19:50",
+    "expected_delivery": "2026-06-02T12:19:50",
+    "total_value": 399.95,
+    "actual_delivery": null,
+    "warehouse": null,
+    "category": "Restock"
   }
 ]

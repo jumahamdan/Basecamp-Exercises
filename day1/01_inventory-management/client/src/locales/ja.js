@@ -6,8 +6,56 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
+    expand: 'サイドバーを展開',
+    collapse: 'サイドバーを折りたたむ',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定すると、需要予測に基づいて補充すべき品目をシステムが推奨します。',
+    budget: {
+      title: '利用可能な予算'
+    },
+    stats: {
+      totalCost: '合計コスト',
+      budgetRemaining: '残予算',
+      itemsRecommended: '推奨品目数',
+      itemsExcluded: '除外品目数'
+    },
+    recommendations: {
+      title: '推奨品目',
+      empty: 'この予算では補充できる品目がありません。予算を増やしてください。'
+    },
+    table: {
+      sku: 'SKU',
+      name: '品目名',
+      category: 'カテゴリ',
+      warehouse: '倉庫',
+      gap: '需要ギャップ',
+      unitCost: '単価',
+      quantity: '数量',
+      subtotal: '小計'
+    },
+    exclusions: {
+      title: '{count}品目が推奨から除外されました:'
+    },
+    error: {
+      refreshFailed: '推奨の更新に失敗しました — 表示中の数値は古い可能性があります:'
+    },
+    placeOrder: {
+      totalLabel: '注文合計',
+      itemsCount: '品目',
+      button: '注文する',
+      submitting: '送信中...',
+      successTitle: '注文が正常に送信されました',
+      expectedDelivery: '配達予定',
+      viewInOrders: '注文画面で表示'
+    }
   },
 
   // Dashboard
@@ -106,10 +154,13 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '送信済み補充発注',
+    submittedOrdersEmpty: '補充発注はまだ送信されていません。',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
     onTimeDelivery: '定時配達',
+    leadTimeDays: '{days}日',
     itemsCount: '{count}件',
     quantity: '数量',
     table: {
@@ -118,6 +169,7 @@ export default {
       orderDate: '注文日',
       date: '日付',
       customer: '顧客',
+      leadTime: 'リードタイム',
       category: 'カテゴリ',
       warehouse: '倉庫',
       items: '品目',
@@ -185,6 +237,37 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // Reports
+  reports: {
+    title: '業績レポート',
+    description: '四半期業績指標と月次トレンドを表示',
+    loading: 'レポートを読み込み中...',
+    quarterlyPerformance: '四半期業績',
+    monthlyRevenueTrend: '月間収益トレンド',
+    monthOverMonth: '前月比分析',
+    table: {
+      quarter: '四半期',
+      month: '月',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率',
+      orders: '注文数',
+      revenue: '収益',
+      change: '変化',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenueYTD: '総収益（年初来）',
+      avgMonthlyRevenue: '月平均収益',
+      totalOrdersYTD: '総注文数（年初来）',
+      bestQuarter: '最高業績の四半期'
+    },
+    errors: {
+      loadFailed: 'レポートの読み込みに失敗しました'
     }
   },
 

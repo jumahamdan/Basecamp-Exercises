@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-from pydantic import BaseModel
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from pydantic import BaseModel, Field
+from datetime import datetime, timedelta
+import json
+import os
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, DATA_DIR
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -119,6 +122,41 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+# --- Restocking models ---
+
+class RestockRecommendation(BaseModel):
+    sku: str
+    name: str
+    category: str
+    warehouse: str
+    current_demand: int
+    forecasted_demand: int
+    demand_gap: int
+    unit_cost: float
+    recommended_quantity: int
+    estimated_cost: float
+
+class RestockExclusion(BaseModel):
+    sku: str
+    reason: str
+
+class RestockRecommendationResponse(BaseModel):
+    budget: float
+    total_spent: float
+    budget_remaining: float
+    items_recommended: int
+    items_excluded: int
+    recommendations: List[RestockRecommendation]
+    exclusions: List[RestockExclusion]
+
+class RestockOrderItem(BaseModel):
+    sku: str
+    quantity: int = Field(gt=0, description="Quantity must be positive")
+
+class RestockSubmitRequest(BaseModel):
+    items: List[RestockOrderItem]
+    customer: Optional[str] = "Internal Restock"
 
 # API endpoints
 @app.get("/")
@@ -303,6 +341,138 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# --- Restocking endpoints ---
+
+def _compute_restock_recommendations(budget: float):
+    """Greedy demand-gap restocking algorithm.
+
+    For each demand forecast item with a positive gap (forecasted_demand > current_demand),
+    join with inventory by SKU to get unit_cost. Sort by gap descending, walk the list
+    within budget. Per item, cap quantity at min(demand_gap, remaining_budget // unit_cost)
+    so low budgets still yield partial recommendations instead of an empty list.
+    """
+    inv_by_sku = {item['sku']: item for item in inventory_items}
+
+    candidates = []
+    exclusions = []
+    for forecast in demand_forecasts:
+        sku = forecast['item_sku']
+        gap = forecast['forecasted_demand'] - forecast['current_demand']
+        if gap <= 0:
+            exclusions.append({'sku': sku, 'reason': 'demand declining or stable'})
+            continue
+        inv = inv_by_sku.get(sku)
+        if not inv:
+            exclusions.append({'sku': sku, 'reason': 'no matching inventory entry'})
+            continue
+        candidates.append({
+            'sku': sku,
+            'name': inv['name'],
+            'category': inv['category'],
+            'warehouse': inv['warehouse'],
+            'current_demand': forecast['current_demand'],
+            'forecasted_demand': forecast['forecasted_demand'],
+            'demand_gap': gap,
+            'unit_cost': float(inv['unit_cost']),
+        })
+
+    candidates.sort(key=lambda c: c['demand_gap'], reverse=True)
+
+    remaining_budget = budget
+    recommendations = []
+    for c in candidates:
+        if remaining_budget < c['unit_cost']:
+            # Budget can't cover one unit. Record so the user can see WHY the item
+            # was skipped (not just absent) — important when the slider is mid-range
+            # and several high-gap items end up uncovered.
+            exclusions.append({
+                'sku': c['sku'],
+                'reason': f"insufficient budget (needs ${c['unit_cost']:.2f}/unit, ${remaining_budget:.2f} remaining)"
+            })
+            continue
+        max_qty_by_budget = int(remaining_budget // c['unit_cost'])
+        recommended_qty = min(c['demand_gap'], max_qty_by_budget)
+        if recommended_qty <= 0:
+            exclusions.append({'sku': c['sku'], 'reason': 'budget exhausted'})
+            continue
+        subtotal = round(recommended_qty * c['unit_cost'], 2)
+        recommendations.append({
+            **c,
+            'recommended_quantity': recommended_qty,
+            'estimated_cost': subtotal,
+        })
+        remaining_budget -= subtotal
+
+    return {
+        'budget': round(budget, 2),
+        'total_spent': round(budget - remaining_budget, 2),
+        'budget_remaining': round(remaining_budget, 2),
+        'items_recommended': len(recommendations),
+        'items_excluded': len(exclusions),
+        'recommendations': recommendations,
+        'exclusions': exclusions,
+    }
+
+
+@app.get("/api/restock/recommendations", response_model=RestockRecommendationResponse)
+def get_restock_recommendations(budget: float):
+    """Compute restocking recommendations for a given budget using greedy demand-gap."""
+    if budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must be non-negative")
+    return _compute_restock_recommendations(budget)
+
+
+@app.post("/api/restock", response_model=Order, status_code=201)
+def submit_restock_order(req: RestockSubmitRequest):
+    """Submit a restocking order. Persists to orders.json and returns the new Order."""
+    if not req.items:
+        raise HTTPException(status_code=400, detail="Items list cannot be empty")
+
+    inv_by_sku = {item['sku']: item for item in inventory_items}
+
+    order_items = []
+    total_value = 0.0
+    for line in req.items:
+        inv = inv_by_sku.get(line.sku)
+        if not inv:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.sku}")
+        unit_cost = float(inv['unit_cost'])
+        subtotal = line.quantity * unit_cost
+        order_items.append({
+            'sku': line.sku,
+            'name': inv['name'],
+            'quantity': line.quantity,
+            'unit_price': unit_cost,
+        })
+        total_value += subtotal
+
+    now = datetime.now()
+    new_id = str(max((int(o['id']) for o in orders), default=0) + 1)
+    order_number = f"ORD-RST-{now.strftime('%Y%m%d-%H%M%S')}"
+    expected_delivery = (now + timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%S')
+
+    new_order = {
+        'id': new_id,
+        'order_number': order_number,
+        'customer': req.customer or 'Internal Restock',
+        'items': order_items,
+        'status': 'Processing',
+        'order_date': now.strftime('%Y-%m-%dT%H:%M:%S'),
+        'expected_delivery': expected_delivery,
+        'total_value': round(total_value, 2),
+        'actual_delivery': None,
+        'warehouse': None,
+        'category': 'Restock',
+    }
+
+    orders.append(new_order)
+    orders_path = os.path.join(DATA_DIR, 'orders.json')
+    with open(orders_path, 'w') as f:
+        json.dump(orders, f, indent=2)
+
+    return new_order
+
 
 if __name__ == "__main__":
     import uvicorn
