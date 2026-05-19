@@ -6,8 +6,56 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    expand: 'Expand sidebar',
+    collapse: 'Collapse sidebar',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set your budget and let the system recommend which items to restock based on forecasted demand.',
+    budget: {
+      title: 'Available Budget'
+    },
+    stats: {
+      totalCost: 'Total Cost',
+      budgetRemaining: 'Budget Remaining',
+      itemsRecommended: 'Items Recommended',
+      itemsExcluded: 'Items Excluded'
+    },
+    recommendations: {
+      title: 'Recommended Items',
+      empty: 'No items can be restocked at this budget. Increase the budget to see recommendations.'
+    },
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      category: 'Category',
+      warehouse: 'Warehouse',
+      gap: 'Demand Gap',
+      unitCost: 'Unit Cost',
+      quantity: 'Qty',
+      subtotal: 'Subtotal'
+    },
+    exclusions: {
+      title: '{count} item(s) excluded from recommendations:'
+    },
+    error: {
+      refreshFailed: 'Failed to refresh recommendations — these numbers may be stale:'
+    },
+    placeOrder: {
+      totalLabel: 'Order Total',
+      itemsCount: 'items',
+      button: 'Place Order',
+      submitting: 'Submitting...',
+      successTitle: 'Order submitted successfully',
+      expectedDelivery: 'Expected delivery',
+      viewInOrders: 'View in Orders'
+    }
   },
 
   // Dashboard
@@ -106,10 +154,13 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Restocking Orders',
+    submittedOrdersEmpty: 'No restocking orders submitted yet.',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
+    leadTimeDays: '{days} days',
     itemsCount: '{count} items',
     quantity: 'Qty',
     table: {
@@ -118,6 +169,7 @@ export default {
       orderDate: 'Order Date',
       date: 'Date',
       customer: 'Customer',
+      leadTime: 'Lead Time',
       category: 'Category',
       warehouse: 'Warehouse',
       items: 'Items',
@@ -185,6 +237,37 @@ export default {
       change: 'Change',
       trend: 'Trend',
       period: 'Period'
+    }
+  },
+
+  // Reports
+  reports: {
+    title: 'Performance Reports',
+    description: 'View quarterly performance metrics and monthly trends',
+    loading: 'Loading reports...',
+    quarterlyPerformance: 'Quarterly Performance',
+    monthlyRevenueTrend: 'Monthly Revenue Trend',
+    monthOverMonth: 'Month-over-Month Analysis',
+    table: {
+      quarter: 'Quarter',
+      month: 'Month',
+      totalOrders: 'Total Orders',
+      totalRevenue: 'Total Revenue',
+      avgOrderValue: 'Avg Order Value',
+      fulfillmentRate: 'Fulfillment Rate',
+      orders: 'Orders',
+      revenue: 'Revenue',
+      change: 'Change',
+      growthRate: 'Growth Rate'
+    },
+    stats: {
+      totalRevenueYTD: 'Total Revenue (YTD)',
+      avgMonthlyRevenue: 'Avg Monthly Revenue',
+      totalOrdersYTD: 'Total Orders (YTD)',
+      bestQuarter: 'Best Performing Quarter'
+    },
+    errors: {
+      loadFailed: 'Failed to load reports'
     }
   },
 

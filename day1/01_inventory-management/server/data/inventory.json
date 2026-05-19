@@ -382,5 +382,101 @@
     "unit_cost": 185.50,
     "location": "Warehouse C-11",
     "last_updated": "2025-09-21T15:20:00"
+  },
+  {
+    "id": "33",
+    "sku": "WDG-001",
+    "name": "Industrial Widget Type A",
+    "category": "Actuators",
+    "warehouse": "San Francisco",
+    "quantity_on_hand": 280,
+    "reorder_point": 200,
+    "unit_cost": 49.99,
+    "location": "Warehouse A-22",
+    "last_updated": "2025-09-29T11:00:00"
+  },
+  {
+    "id": "34",
+    "sku": "BRG-102",
+    "name": "Steel Bearing Assembly",
+    "category": "Actuators",
+    "warehouse": "London",
+    "quantity_on_hand": 145,
+    "reorder_point": 100,
+    "unit_cost": 39.99,
+    "location": "Warehouse B-15",
+    "last_updated": "2025-09-29T11:05:00"
+  },
+  {
+    "id": "35",
+    "sku": "GSK-203",
+    "name": "High-Temperature Gasket",
+    "category": "Actuators",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 480,
+    "reorder_point": 300,
+    "unit_cost": 79.99,
+    "location": "Warehouse C-04",
+    "last_updated": "2025-09-29T11:10:00"
+  },
+  {
+    "id": "36",
+    "sku": "MTR-304",
+    "name": "Electric Motor 5HP",
+    "category": "Actuators",
+    "warehouse": "San Francisco",
+    "quantity_on_hand": 35,
+    "reorder_point": 25,
+    "unit_cost": 1199.00,
+    "location": "Warehouse A-30",
+    "last_updated": "2025-09-29T11:15:00"
+  },
+  {
+    "id": "37",
+    "sku": "FLT-405",
+    "name": "Oil Filter Cartridge",
+    "category": "Actuators",
+    "warehouse": "London",
+    "quantity_on_hand": 780,
+    "reorder_point": 500,
+    "unit_cost": 14.99,
+    "location": "Warehouse B-09",
+    "last_updated": "2025-09-29T11:20:00"
+  },
+  {
+    "id": "38",
+    "sku": "VLV-506",
+    "name": "Pressure Relief Valve",
+    "category": "Actuators",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 115,
+    "reorder_point": 80,
+    "unit_cost": 89.99,
+    "location": "Warehouse C-11",
+    "last_updated": "2025-09-29T11:25:00"
+  },
+  {
+    "id": "39",
+    "sku": "SNR-420",
+    "name": "Temperature Sensor Module",
+    "category": "Sensors",
+    "warehouse": "San Francisco",
+    "quantity_on_hand": 175,
+    "reorder_point": 100,
+    "unit_cost": 249.00,
+    "location": "Warehouse A-18",
+    "last_updated": "2025-09-29T11:30:00"
+  },
+  {
+    "id": "40",
+    "sku": "CTL-330",
+    "name": "Logic Controller Board",
+    "category": "Controllers",
+    "warehouse": "London",
+    "quantity_on_hand": 90,
+    "reorder_point": 60,
+    "unit_cost": 749.00,
+    "location": "Warehouse B-22",
+    "last_updated": "2025-09-29T11:35:00"
   }
 ]
